@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Attendance Management Portal</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #172554;
+      --primary-light: #eff6ff;
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --present: #16a34a;
+      --present-hover: #15803d;
+      --present-bg: #dcfce7;
+      --absent: #dc2626;
+      --absent-hover: #b91c1c;
+      --absent-bg: #fee2e2;
+      --neutral-bg: #f1f5f9;
+      --neutral-text: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.15);
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: #dbeafe;
+      font-weight: 400;
+    }
+
+    .date-badge {
+      display: inline-block;
+      margin-top: 0.65rem;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Main Layout */
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      flex: 1;
+    }
+
+    /* Add Student Card */
+    .input-card {
+      background: var(--bg-card);
+      padding: 1.25rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+
+    .btn-add {
+      padding: 0.75rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-add:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-add:active {
+      transform: scale(0.98);
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      padding: 1.15rem 1rem;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--primary);
+    }
+
+    .stat-card.present::before {
+      background: var(--present);
+    }
+
+    .stat-card.absent::before {
+      background: var(--absent);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .stat-card.present .stat-value {
+      color: var(--present);
+    }
+
+    .stat-card.absent .stat-value {
+      color: var(--absent);
+    }
+
+    /* Roster Card */
+    .roster-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .roster-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background-color: #f8fafc;
+    }
+
+    .roster-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .bulk-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-secondary {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--neutral-bg);
+      border-color: #cbd5e1;
+    }
+
+    #studentList {
+      list-style: none;
+    }
+
+    .student-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+      transition: background-color 0.15s;
+    }
+
+    .student-row:last-child {
+      border-bottom: none;
+    }
+
+    .student-row:hover {
+      background-color: #f8fafc;
+    }
+
+    .student-details {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .name-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .student-name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-unmarked {
+      background-color: var(--neutral-bg);
+      color: var(--neutral-text);
+    }
+
+    .badge-present {
+      background-color: var(--present-bg);
+      color: var(--present-hover);
+    }
+
+    .badge-absent {
+      background-color: var(--absent-bg);
+      color: var(--absent-hover);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .btn-action {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-present {
+      background-color: #ffffff;
+      border-color: var(--present);
+      color: var(--present);
+    }
+
+    .btn-present:hover,
+    .btn-present.active {
+      background-color: var(--present);
+      color: #ffffff;
+    }
+
+    .btn-absent {
+      background-color: #ffffff;
+      border-color: var(--absent);
+      color: var(--absent);
+    }
+
+    .btn-absent:hover,
+    .btn-absent.active {
+      background-color: var(--absent);
+      color: #ffffff;
+    }
+
+    .btn-remove {
+      background-color: var(--neutral-bg);
+      color: var(--text-muted);
+      padding: 0.45rem 0.75rem;
+    }
+
+    .btn-remove:hover {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .empty-state p {
+      font-size: 0.95rem;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 600px) {
+      .input-group {
+        flex-direction: column;
+      }
+
+      .student-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .action-buttons {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 0.5rem;
+        border-top: 1px dashed var(--border);
+      }
+
+      .stat-value {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- College Header -->
+  <header>
+    <h1>KIET Group of Institutions</h1>
+    <p>Department of Computer Science &amp; Engineering — Attendance Portal</p>
+    <span class="date-badge" id="currentDate"></span>
+  </header>
+
+  <main class="container">
+    <!-- Add Student Section -->
+    <section class="input-card">
+      <div class="input-group">
+        <input
+          type="text"
+          id="studentNameInput"
+          placeholder="Enter full student name (e.g., Rohan Verma)..."
+          autocomplete="off"
+        />
+        <button class="btn-add" id="addStudentBtn">+ Add Student</button>
+      </div>
+    </section>
+
+    <!-- Live Attendance Counters -->
+    <section class="summary-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Students</span>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+      <div class="stat-card present">
+        <span class="stat-label">Present</span>
+        <div class="stat-value" id="presentCount">0</div>
+      </div>
+      <div class="stat-card absent">
+        <span class="stat-label">Absent</span>
+        <div class="stat-value" id="absentCount">0</div>
+      </div>
+    </section>
+
+    <!-- Student Roster List -->
+    <section class="roster-card">
+      <div class="roster-header">
+        <h2>Student Roster</h2>
+        <div class="bulk-actions">
+          <button class="btn-secondary" id="markAllPresentBtn">Mark All Present</button>
+          <button class="btn-secondary" id="resetSampleBtn">Reset Sample</button>
+        </div>
+      </div>
+
+      <ul id="studentList"></ul>
+
+      <div class="empty-state" id="emptyState">
+        <p>No students in the roster. Enter a student name above to get started.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Message -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Initial Sample Data
+    const sampleData = [
+      { id: 1, name: 'Aarav Sharma', status: 'Present' },
+      { id: 2, name: 'Priya Patel', status: 'Present' },
+      { id: 3, name: 'Ananya Singh', status: 'Absent' },
+      { id: 4, name: 'Kabir Verma', status: 'Unmarked' }
+    ];
+
+    let students = [...sampleData];
+
+    // DOM References
+    const studentNameInput = document.getElementById('studentNameInput');
+    const addStudentBtn = document.getElementById('addStudentBtn');
+    const studentList = document.getElementById('studentList');
+    const emptyState = document.getElementById('emptyState');
+    const totalCountEl = document.getElementById('totalCount');
+    const presentCountEl = document.getElementById('presentCount');
+    const absentCountEl = document.getElementById('absentCount');
+    const markAllPresentBtn = document.getElementById('markAllPresentBtn');
+    const resetSampleBtn = document.getElementById('resetSampleBtn');
+    const toastEl = document.getElementById('toast');
+    const currentDateEl = document.getElementById('currentDate');
+
+    // Display formatted current date
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    currentDateEl.textContent = new Date().toLocaleDateString('en-US', options);
+
+    // Show temporary toast alert
+    let toastTimer;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2500);
+    }
+
+    // Generate initials for avatar
+    function getInitials(name) {
+      return name
+        .split(' ')
+        .filter(Boolean)
+        .map(word => word[0].toUpperCase())
+        .slice(0, 2)
+        .join('');
+    }
+
+    // Prevent XSS in user input
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Add a new student
+    function addStudent() {
+      const name = studentNameInput.value.trim();
+
+      if (!name) {
+        showToast('Please enter a student name.');
+        studentNameInput.focus();
+        return;
+      }
+
+      const isDuplicate = students.some(
+        student => student.name.toLowerCase() === name.toLowerCase()
+      );
+
+      if (isDuplicate) {
+        showToast(`"${name}" is already in the roster.`);
+        studentNameInput.select();
+        return;
+      }
+
+      students.push({
+        id: Date.now(),
+        name: name,
+        status: 'Unmarked'
+      });
+
+      studentNameInput.value = '';
+      studentNameInput.focus();
+      render();
+      showToast(`Added ${name} to the roster.`);
+    }
+
+    // Mark Present or Absent
+    function setAttendance(id, status) {
+      students = students.map(student =>
+        student.id === id ? { ...student, status } : student
+      );
+      render();
+    }
+
+    // Remove a student from the list
+    function removeStudent(id) {
+      const target = students.find(s => s.id === id);
+      students = students.filter(student => student.id !== id);
+      render();
+      if (target) {
+        showToast(`Removed ${target.name}.`);
+      }
+    }
+
+    // Update Summary Counters
+    function updateSummary() {
+      const total = students.length;
+      const present = students.filter(s => s.status === 'Present').length;
+      const absent = students.filter(s => s.status === 'Absent').length;
+
+      totalCountEl.textContent = total;
+      presentCountEl.textContent = present;
+      absentCountEl.textContent = absent;
+    }
+
+    // Render the student list
+    function render() {
+      studentList.innerHTML = '';
+
+      if (students.length === 0) {
+        emptyState.style.display = 'block';
+      } else {
+        emptyState.style.display = 'none';
+
+        students.forEach(student => {
+          const li = document.createElement('li');
+          li.className = 'student-row';
+
+          let badgeClass = 'badge-unmarked';
+          if (student.status === 'Present') badgeClass = 'badge-present';
+          if (student.status === 'Absent') badgeClass = 'badge-absent';
+
+          li.innerHTML = `
+            <div class="student-details">
+              <div class="avatar">${escapeHTML(getInitials(student.name))}</div>
+              <div class="name-wrapper">
+                <span class="student-name">${escapeHTML(student.name)}</span>
+                <span class="badge ${badgeClass}">${student.status}</span>
+              </div>
+            </div>
+            <div class="action-buttons">
+              <button
+                class="btn-action btn-present ${student.status === 'Present' ? 'active' : ''}"
+                onclick="setAttendance(${student.id}, 'Present')"
+              >
+                Present
+              </button>
+              <button
+                class="btn-action btn-absent ${student.status === 'Absent' ? 'active' : ''}"
+                onclick="setAttendance(${student.id}, 'Absent')"
+              >
+                Absent
+              </button>
+              <button
+                class="btn-action btn-remove"
+                onclick="removeStudent(${student.id})"
+                title="Remove Student"
+              >
+                Remove
+              </button>
+            </div>
+          `;
+
+          studentList.appendChild(li);
+        });
+      }
+
+      updateSummary();
+    }
+
+    // Event Listeners
+    addStudentBtn.addEventListener('click', addStudent);
+
+    studentNameInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        addStudent();
+      }
+    });
+
+    markAllPresentBtn.addEventListener('click', () => {
+      if (students.length === 0) {
+        showToast('No students to mark.');
+        return;
+      }
+      students = students.map(s => ({ ...s, status: 'Present' }));
+      render();
+      showToast('Marked all students as Present.');
+    });
+
+    resetSampleBtn.addEventListener('click', () => {
+      students = sampleData.map(s => ({ ...s }));
+      render();
+      showToast('Sample roster restored.');
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
